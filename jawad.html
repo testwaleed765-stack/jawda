@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الجودة - كلية الحاسبات والذكاء الاصطناعي</title>
+    <!-- استيراد خط القاهرة لدعم اللغة العربية بشكل جميل -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #020617;
+            /* Slate 950 */
+            --glass-bg: rgba(30, 41, 59, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --primary: #06b6d4;
+            /* Cyan 500 */
+            --primary-hover: #0891b2;
+            /* Cyan 600 */
+            --accent: #eab308;
+            /* Yellow 500 - لون ذهبي مناسب للجامعات */
+            --accent-hover: #ca8a04;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image:
+                radial-gradient(at 10% 20%, rgba(6, 182, 212, 0.15) 0px, transparent 50%),
+                radial-gradient(at 90% 80%, rgba(234, 179, 8, 0.1) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 3rem 1rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* كرات الضوء المتحركة في الخلفية */
+        .ambient-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            z-index: -1;
+            opacity: 0.4;
+            animation: float 10s ease-in-out infinite alternate;
+        }
+
+        .orb-1 {
+            top: -100px;
+            right: -100px;
+            width: 400px;
+            height: 400px;
+            background: var(--primary);
+        }
+
+        .orb-2 {
+            bottom: -100px;
+            left: -100px;
+            width: 500px;
+            height: 500px;
+            background: var(--accent);
+            animation-delay: -5s;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            100% {
+                transform: translate(-30px, 30px) scale(1.1);
+            }
+        }
+
+        /* تنسيقات الرأس (الهيدر) */
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeInDown 1s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+        }
+
+        h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -1px;
+            text-shadow: 0 10px 30px rgba(6, 182, 212, 0.2);
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            color: var(--accent);
+            font-weight: 600;
+            background: rgba(234, 179, 8, 0.1);
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            display: inline-block;
+            border: 1px solid rgba(234, 179, 8, 0.2);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+            z-index: 1;
+        }
+
+        /* الحاويات الزجاجية */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: fadeInUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .glass-panel:nth-child(2) {
+            animation-delay: 0.15s;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .panel-icon {
+            font-size: 2rem;
+            background: rgba(255, 255, 255, 0.05);
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .panel-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        /* تنسيقات الإدخال (النماذج) */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #cbd5e1;
+            padding-right: 0.5rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 1.2rem;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            outline: none;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(6, 182, 212, 0.15), inset 0 2px 4px rgba(0, 0, 0, 0.1);
+            background: rgba(15, 23, 42, 0.8);
+            transform: translateY(-2px);
+        }
+
+        input::placeholder {
+            color: #475569;
+        }
+
+        button.submit-btn {
+            width: 100%;
+            padding: 1.2rem;
+            border: none;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--primary), #3b82f6);
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 20px -5px rgba(6, 182, 212, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        button.submit-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transform: skewX(-20deg);
+            transition: all 0.5s;
+        }
+
+        button.submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px -5px rgba(6, 182, 212, 0.5);
+            background: linear-gradient(135deg, var(--primary-hover), #2563eb);
+        }
+
+        button.submit-btn:hover::after {
+            left: 150%;
+        }
+
+        button.submit-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* شبكة المستخدمين */
+        .users-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .user-card {
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            text-decoration: none;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .user-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at top right, rgba(255, 255, 255, 0.1), transparent 70%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .user-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            border-color: rgba(6, 182, 212, 0.4);
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.5), 0 0 20px rgba(6, 182, 212, 0.1);
+            background: rgba(30, 41, 59, 0.7);
+        }
+
+        .user-card:hover::before {
+            opacity: 1;
+        }
+
+        .user-card .link-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(6, 182, 212, 0.9);
+            color: white;
+            font-weight: 700;
+            font-size: 1.2rem;
+            opacity: 0;
+            backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
+            z-index: 2;
+        }
+
+        .user-card:hover .link-overlay {
+            opacity: 1;
+        }
+
+        .user-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.1), rgba(234, 179, 8, 0.1));
+            border: 1px solid var(--glass-border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .user-name {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--text-main);
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            width: 32px;
+            height: 32px;
+            background: rgba(15, 23, 42, 0.8);
+            color: var(--text-muted);
+            border: 1px solid var(--glass-border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            cursor: pointer;
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 3;
+        }
+
+        .user-card:hover .delete-btn {
+            opacity: 1;
+        }
+
+        .delete-btn:hover {
+            background: var(--danger);
+            color: white;
+            border-color: var(--danger);
+            transform: scale(1.1) rotate(90deg);
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 4rem 2rem;
+            grid-column: 1 / -1;
+            background: rgba(15, 23, 42, 0.3);
+            border: 1px dashed var(--glass-border);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            opacity: 0.5;
+        }
+
+        /* الإشعارات */
+        .toast-container {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 1000;
+            pointer-events: none;
+        }
+
+        .toast {
+            background: var(--accent);
+            color: #020617;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            box-shadow: 0 10px 30px rgba(234, 179, 8, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            pointer-events: auto;
+        }
+
+        .toast.error {
+            background: var(--danger);
+            color: white;
+            box-shadow: 0 10px 30px rgba(239, 68, 68, 0.3);
+        }
+
+        .toast.fade-out {
+            animation: slideDown 0.4s forwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px) scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+
+            to {
+                opacity: 0;
+                transform: translateY(50px) scale(0.9);
+            }
+        }
+
+        /* Login Modal & Button */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.8);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .login-modal {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 2.5rem;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transform: translateY(30px) scale(0.95);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+        }
+
+        .modal-overlay.active .login-modal {
+            transform: translateY(0) scale(1);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-header h3 {
+            font-size: 1.5rem;
+            color: var(--text-main);
+            margin-bottom: 0.5rem;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 2rem;
+            line-height: 1;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close-modal:hover {
+            color: var(--danger);
+        }
+
+        .admin-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            z-index: 10;
+        }
+
+        .admin-btn:hover {
+            background: rgba(30, 41, 59, 0.8);
+            border-color: var(--primary);
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 2.8rem;
+            }
+
+            .glass-panel {
+                padding: 1.5rem;
+            }
+
+            body {
+                padding: 2rem 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <button class="admin-btn" id="loginBtn"><span>🛡️</span> دخول الإدارة</button>
+
+    <div class="modal-overlay" id="loginModalOverlay">
+        <div class="login-modal">
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+            <div class="login-header">
+                <h3>تسجيل الدخول للإدارة</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">أدخل بيانات الاعتماد للصلاحيات</p>
+            </div>
+            <form id="loginForm">
+                <div class="form-group" style="margin-bottom: 1rem;">
+                    <label for="loginUser">اسم المستخدم</label>
+                    <input type="text" id="loginUser" placeholder="Username" autocomplete="off">
+                </div>
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label for="loginPass">كلمة المرور</label>
+                    <input type="password" id="loginPass" placeholder="Password">
+                </div>
+                <button type="submit" class="submit-btn"
+                    style="background: linear-gradient(135deg, var(--accent), var(--accent-hover)); color: #020617;">دخول
+                    🔓</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+
+    <header>
+        <h1>الجودة</h1>
+        <h2>كلية الحاسبات والذكاء الاصطناعي - جامعة اللوتس</h2>
+    </header>
+
+    <div class="container">
+        <!-- لوحة الإدارة (إضافة مستخدم) -->
+        <main class="glass-panel" id="adminPanel" style="display: none;">
+            <div class="panel-header">
+                <div class="panel-icon">⚙️</div>
+                <h3 class="panel-title">لوحة الإدارة - إضافة رابط</h3>
+            </div>
+
+            <form id="addForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="userName">اسم اليوزر</label>
+                        <input type="text" id="userName" placeholder="مثال: أحمد محمد" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label for="driveLink">لينك جوجل درايف</label>
+                        <input type="url" id="driveLink" placeholder="https://drive.google.com/..." autocomplete="off">
+                    </div>
+                </div>
+                <button type="submit" class="submit-btn">إضافة الرابط ✦</button>
+            </form>
+        </main>
+
+        <!-- قائمة المستخدمين (الروابط) -->
+        <section class="glass-panel">
+            <div class="panel-header">
+                <div class="panel-icon">👥</div>
+                <h3 class="panel-title">الروابط المتاحة</h3>
+            </div>
+
+            <div class="users-grid" id="usersGrid">
+                <!-- سيتم حقن الكروت هنا بواسطة الجافاسكربت -->
+            </div>
+        </section>
+    </div>
+
+    <!-- حاوية الإشعارات -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // المتغيرات الأساسية
+        const userForm = document.getElementById('addForm');
+        const userNameInput = document.getElementById('userName');
+        const driveLinkInput = document.getElementById('driveLink');
+        const usersGrid = document.getElementById('usersGrid');
+        const toastContainer = document.getElementById('toastContainer');
+
+        // جلب البيانات من التخزين المحلي أو مصفوفة فارغة
+        let userLinks = JSON.parse(localStorage.getItem('aljoud_lotus_links')) || [];
+
+        // قائمة الروابط الافتراضية
+        const defaultLinks = [
+            {
+                name: "لجنة الجودة (كلية الحاسبات والمعلومات والذكاء الاصطناعى )",
+                link: "https://lotusuniversityinminya284-my.sharepoint.com/:f:/g/personal/waleed_khadroui_lum_edu_eg/IgCFm93jkIu6RIb54NL6zOdlARcGoupw1bxieN57_PQJn-c"
+            },
+            {
+                name: "اللايحة",
+                link: "https://lotusuniversityinminya284-my.sharepoint.com/:f:/g/personal/waleed_khadroui_lum_edu_eg/IgA44TdONUWJSrY3WVHahMj3AVRk1h5S2zW1Zunz1yEmu_Y?e=2LY9qo"
+            },
+            {
+                name: "توصيفات البرامج",
+                link: "https://lotusuniversityinminya284-my.sharepoint.com/:f:/g/personal/waleed_khadroui_lum_edu_eg/IgDa1zNfHLpcQZhmddGeqq6EAWGBOmPuiRfXPDCw5yiUxqw?e=8pKkUK"
+            }
+        ];
+
+        let addedNew = false;
+        // إضافة الروابط الافتراضية بالترتيب
+        [...defaultLinks].reverse().forEach(defLink => {
+            const exists = userLinks.some(linkObj => linkObj.link === defLink.link);
+            if (!exists) {
+                userLinks.unshift({
+                    name: defLink.name,
+                    link: defLink.link,
+                    dateAdded: new Date().toISOString()
+                });
+                addedNew = true;
+            }
+        });
+
+        if (addedNew) {
+            localStorage.setItem('aljoud_lotus_links', JSON.stringify(userLinks));
+        }
+
+        // حفظ البيانات في التخزين المحلي
+        function saveLinks() {
+            localStorage.setItem('aljoud_lotus_links', JSON.stringify(userLinks));
+        }
+
+        // إظهار إشعار مميز
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type === 'error' ? 'error' : ''}`;
+
+            const icon = type === 'success' ? '✅' : '⚠️';
+            toast.innerHTML = `<span>${icon}</span> <span>${message}</span>`;
+
+            toastContainer.appendChild(toast);
+
+            // إخفاء وحذف الإشعار بعد 3 ثواني
+            setTimeout(() => {
+                toast.classList.add('fade-out');
+                setTimeout(() => {
+                    if (toast.parentNode) toast.parentNode.removeChild(toast);
+                }, 400);
+            }, 3000);
+        }
+
+        // حذف مستخدم
+        window.deleteUser = function (index, event) {
+            event.preventDefault(); // منع الانتقال للرابط
+            event.stopPropagation(); // منع انتقال الحدث للبطاقة
+
+            if (confirm('هل أنت متأكد من حذف هذا الرابط نهائياً؟')) {
+                const deletedName = userLinks[index].name;
+                userLinks.splice(index, 1);
+                saveLinks();
+                renderUsers();
+                showToast(`تم حذف "${deletedName}" بنجاح!`, 'success');
+            }
+        };
+
+        // عرض المستخدمين في الشبكة الواجهة
+        function renderUsers() {
+            usersGrid.innerHTML = '';
+
+            if (userLinks.length === 0) {
+                usersGrid.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <p>لا توجد روابط مضافة حالياً.</p>
+                        <small>قم بإضافة روابط من اللوحة أعلاه ليتم عرضها هنا.</small>
+                    </div>
+                `;
+                return;
+            }
+
+            userLinks.forEach((user, index) => {
+                const linkEl = document.createElement('a');
+                linkEl.className = 'user-card';
+                linkEl.href = user.link;
+                linkEl.target = '_blank';
+                linkEl.rel = 'noopener noreferrer';
+
+                linkEl.innerHTML = `
+                    <div class="delete-btn" onclick="deleteUser(${index}, event)" title="حذف الرابط" style="display: ${typeof isAdmin !== 'undefined' && isAdmin ? 'flex' : 'none'};">✕</div>
+                    <div class="user-icon">👤</div>
+                    <div class="user-name">${user.name}</div>
+                    <div class="link-overlay">تحميل/عرض الملف ☁️</div>
+                `;
+
+                usersGrid.appendChild(linkEl);
+            });
+        }
+
+        // التعامل مع إرسال النموذج
+        userForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const name = userNameInput.value.trim();
+            const link = driveLinkInput.value.trim();
+
+            // التحقق من صحة المدخلات
+            if (!name || !link) {
+                showToast('يرجى تعبئة جميع الحقول المطلوبة!', 'error');
+                return;
+            }
+
+            // التحقق المبدئي من صحة الرابط
+            if (!link.startsWith('http://') && !link.startsWith('https://')) {
+                showToast('يرجى إدخال رابط صحيح يبدأ بـ http أو https', 'error');
+                return;
+            }
+
+            // إضافة البيانات وتحديث الواجهة
+            userLinks.push({
+                name,
+                link,
+                dateAdded: new Date().toISOString()
+            });
+
+            saveLinks();
+            renderUsers();
+
+            // إعادة تعيين الحقول
+            userNameInput.value = '';
+            driveLinkInput.value = '';
+
+            // التركيز على حقل الاسم لإضافة المزيد بسرعة
+            userNameInput.focus();
+
+            // رسالة نجاح
+            showToast('تم إضافة الرابط بنجاح! 🎉');
+        });
+
+        // التعامل مع الإدارة وتسجيل الدخول
+        let isAdmin = sessionStorage.getItem('aljoud_admin_logged_in') === 'true';
+        const adminPanel = document.getElementById('adminPanel');
+        const loginBtn = document.getElementById('loginBtn');
+        const loginModalOverlay = document.getElementById('loginModalOverlay');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const loginForm = document.getElementById('loginForm');
+
+        function updateAdminUI() {
+            if (isAdmin) {
+                adminPanel.style.display = 'block';
+                loginBtn.innerHTML = '<span>🔒</span> تسجيل الخروج';
+            } else {
+                adminPanel.style.display = 'none';
+                loginBtn.innerHTML = '<span>🛡️</span> دخول الإدارة';
+            }
+            // إعادة رسم الكروت بناءً على الحالة الجديدة (لإظهار/إخفاء أزرار الحذف)
+            renderUsers();
+        }
+
+        loginBtn.addEventListener('click', () => {
+            if (isAdmin) {
+                // Logout
+                isAdmin = false;
+                sessionStorage.removeItem('aljoud_admin_logged_in');
+                updateAdminUI();
+                showToast('تم تسجيل الخروج من لوحة الإدارة', 'success');
+            } else {
+                // Show login modal
+                loginModalOverlay.classList.add('active');
+                setTimeout(() => document.getElementById('loginUser').focus(), 100);
+            }
+        });
+
+        closeModalBtn.addEventListener('click', () => {
+            loginModalOverlay.classList.remove('active');
+        });
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const u = document.getElementById('loginUser').value;
+            const p = document.getElementById('loginPass').value;
+            if (u === 'admin' && p === 'admin') {
+                isAdmin = true;
+                sessionStorage.setItem('aljoud_admin_logged_in', 'true');
+                loginModalOverlay.classList.remove('active');
+                updateAdminUI();
+                showToast('تم تسجيل الدخول بنجاح!', 'success');
+                document.getElementById('loginUser').value = '';
+                document.getElementById('loginPass').value = '';
+            } else {
+                showToast('بيانات الدخول غير صحيحة!', 'error');
+            }
+        });
+
+        // تشغيل العرض الأولي عند تحميل الصفحة
+        updateAdminUI();
+    </script>
+</body>
+
+</html>
